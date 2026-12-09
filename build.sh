@@ -21,7 +21,10 @@ VARIANT=${2:-}
 [ -f "boards/$BOARD/configs/$VARIANT.config" ] || usage
 
 REPO=$(pwd)
+# Optional local settings (DL_DIR, MIRROR_DIR), not tracked by git.
+[ -f "$REPO/local.conf" ] && . "$REPO/local.conf"
 . "$REPO/scripts/common.sh"
+. "$REPO/scripts/mesh.sh"
 . "$REPO/boards/$BOARD/board.sh"
 
 load_pins "$REPO/pins.conf"
@@ -32,6 +35,7 @@ wired)    PROFILE=filogic ;;
 esac
 
 fetch_sources
+mesh_pin_feeds
 add_kernel_patches
 
 cd openwrt
@@ -44,6 +48,7 @@ add_files
 board_packages
 
 ./scripts/feeds update -a
+mesh_check_feed_pins
 ./scripts/feeds install -a
 
 board_after_feeds

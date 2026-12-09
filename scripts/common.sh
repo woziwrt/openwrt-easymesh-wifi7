@@ -20,7 +20,11 @@ fetch_source() {
 
 	if [ ! -d "$dir/.git" ]; then
 		rm -rf "$dir"
-		git clone --single-branch --branch "$branch" "$url" "$dir"
+		# Objects are borrowed from a local mirror when there is one
+		# ($MIRROR_DIR/<name>.git, see scripts/mesh.sh); without it the clone
+		# simply downloads. Do not delete a mirror a build tree refers to.
+		git clone --reference-if-able "${MIRROR_DIR:-$HOME/mirrors}/${6:-none}" \
+			--single-branch --branch "$branch" "$url" "$dir"
 	else
 		git -C "$dir" reset --hard HEAD
 		git -C "$dir" clean "${clean_args[@]}"
@@ -32,8 +36,15 @@ fetch_source() {
 
 fetch_sources() {
 	# Keep downloaded sources; remove nested feed repositories and all build state.
-	fetch_source openwrt https://github.com/openwrt/openwrt.git openwrt-25.12 "$OPENWRT_COMMIT" /dl
-	fetch_source mtk-openwrt-feeds https://github.com/mediatek/mtk-openwrt-feeds main "$MTK_COMMIT"
+	fetch_source openwrt https://github.com/openwrt/openwrt.git openwrt-25.12 "$OPENWRT_COMMIT" /dl openwrt.git
+	fetch_source mtk-openwrt-feeds https://github.com/mediatek/mtk-openwrt-feeds main "$MTK_COMMIT" "" mtk-feeds.git
+	# Downloads outside the tree when DL_DIR is set (local.conf): the tree can
+	# then be deleted without losing them. git clean keeps the link (-e /dl).
+	if [ -n "${DL_DIR:-}" ]; then
+		mkdir -p "$DL_DIR"
+		[ -L openwrt/dl ] || rm -rf openwrt/dl
+		ln -sfn "$DL_DIR" openwrt/dl
+	fi
 }
 
 # Kernel patches for both boards go into the MTK feed, so the autobuild
