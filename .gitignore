@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Editor backups / temp
+*~
+*.swp
+
+# wifimgr session/planning docs — not needed for builds
+common/packages/luci-app-wifimgr/CLAUDE.md
+common/packages/luci-app-wifimgr/CONTEXT.md
+common/packages/luci-app-wifimgr/NEXT_SESSION.md
+common/packages/luci-app-wifimgr/SESSION_REPORT.md
+common/packages/luci-app-wifimgr/TEST_RESULTS.md
+common/packages/luci-app-wifimgr/TEST_SPEC.md
+common/packages/luci-app-wifimgr/UI_BRIEF.md
+common/packages/luci-app-wifimgr/wifimgr-capability-analysis.md
+common/packages/luci-app-wifimgr/docs/forum_reply_cookiemonster_post6.md
+common/packages/luci-app-wifimgr/docs/mtk_dev_message.md
+common/packages/luci-app-wifimgr/docs/test-results-*.md
+
+# Build trees and downloads (not part of the repository)
+/openwrt/
+/mtk-openwrt-feeds/
+/iopsys-feed/
+/dl
+/output/
+/local.conf
