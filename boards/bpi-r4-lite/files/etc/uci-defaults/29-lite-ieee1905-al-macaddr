@@ -1,0 +1,47 @@
+#!/bin/sh
+# /etc/uci-defaults/29-lite-ieee1905-al-macaddr (BPI-R4 Lite with EasyMesh)
+#
+# The mesh AL-MAC (ieee1905.ieee1905.macaddress) is set by
+# 30-set-ieee1905-al-macaddr from the iopsys overlay: md5 of the 16-byte chip
+# id in the SoC eFuse at 0x140, cut to 48 bits, locally administered. This
+# script runs just before it (29 sorts before 30) and sets the address first,
+# so that one leaves it alone.
+#
+# Why the Lite needs its own: on the BPI-R4 and Pro 8X nothing else uses that
+# value, but the Lite chassis gives br-lan exactly the same address
+# (97-lite-network: LAN = md5(chip id), same cut, same bits; WAN = LAN + 1).
+# The generic script would therefore make the AL-MAC equal to the LAN MAC.
+# The AL address must be an address of its own: 1905 frames are sent with it
+# as the source address (CONFIG_IEEE1905_CMDU_SA_IS_ALMAC) on the same bridge
+# whose own address is the LAN MAC, and the controller keys nodes by it.
+#
+# So the Lite hashes the chip id with a salt: md5("ieee1905-al:" + id). It is
+# still fixed per chip (the same after every reflash and `sysupgrade -n`),
+# still different on every board, and unrelated to the LAN and WAN addresses.
+# Without a readable chip id nothing is set here and 30-set-... decides.
+
+mac=$(uci -q get ieee1905.ieee1905.macaddress)
+[ -n "$mac" ] && exit 0
+
+EFUSE=""
+for d in /sys/bus/nvmem/devices/*/; do
+	case "$(readlink -f "$d")" in
+	*efuse*) [ -r "$d/nvmem" ] && { EFUSE="$d/nvmem"; break; } ;;
+	esac
+done
+[ -n "$EFUSE" ] || exit 0
+
+CHIPID=$(dd if="$EFUSE" bs=1 skip=320 count=16 2>/dev/null | hexdump -v -e '1/1 "%02x"')
+case "$CHIPID" in
+"" | 00000000000000000000000000000000 | ffffffffffffffffffffffffffffffff) exit 0 ;;
+esac
+
+# Locally administered, unicast: clear bit 0 of the first octet, set bit 1.
+mask() { printf '%012X' $(( (0x$1 & 0xfeffffffffff) | 0x020000000000 )); }
+AL=$(mask "$(printf 'ieee1905-al:%s' "$CHIPID" | md5sum | cut -c1-12)")
+LMAC=$(echo "$AL" | sed -e 's/[0-9A-F]\{2\}/&:/g' -e 's/:$//')
+
+uci set ieee1905.ieee1905.macaddress="$LMAC"
+uci commit ieee1905
+logger -s -t ieee1905-almac "AL-MAC set to $LMAC (Lite: salted hash of the SoC efuse chip id, not the LAN MAC)"
+exit 0

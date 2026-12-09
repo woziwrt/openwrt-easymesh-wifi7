@@ -1,23 +1,34 @@
 #!/bin/sh
-# /etc/uci-defaults/99-set-hostname (BPI-R4 Lite)
-# Boot medium from the device tree: U-Boot points /chosen/rootdisk at the root
-# it booted (rootdisk-sd, -emmc or -spim-nand). /proc/cmdline does not tell:
-# it carries ubi.block=0,firmware on every medium.
-lite_boot_medium() {
-	local c=/sys/firmware/devicetree/base/chosen r m
-	r=$(hexdump -v -e '4/1 "%02x"' "$c/rootdisk" 2>/dev/null)
-	[ -n "$r" ] || return 0
-	for m in sd emmc spim-nand; do
-		[ "$(hexdump -v -e '4/1 "%02x"' "$c/rootdisk-$m" 2>/dev/null)" = "$r" ] && { echo "$m"; return 0; }
-	done
-}
+# /etc/uci-defaults/99-set-hostname (BPI-R4 Lite with EasyMesh)
+#
+# The mesh scheme of the release (boards/common/files there), not the Lite
+# chassis one: the box is named after its own AL-MAC, BPI-R4-<last six hex
+# digits>, so no two boxes share a name. names.sh:is_factory_name() knows
+# exactly this form, so the mesh treats it as "not named by a person" and can
+# hand back the name a node had before it was reflashed. A Lite-specific form
+# (BPI-R4-Lite-xxxxxx) would be taken for a real name by every other node.
+# The board itself is told by /tmp/sysinfo/board_name, not by the hostname.
+#
+# The AL-MAC comes from 29-lite-ieee1905-al-macaddr (or 30-set-...), which
+# run first. Only a default name is replaced; a name a person gave is kept.
 
-case "$(lite_boot_medium)" in
-spim-nand) hostname="BPI-R4-Lite-NAND" ;;
-emmc)      hostname="BPI-R4-Lite-eMMC" ;;
-sd)        hostname="BPI-R4-Lite-SD" ;;
-*)         hostname="BPI-R4-Lite" ;;
+cur="$(uci -q get system.@system[0].hostname)"
+case "$cur" in
+""|OpenWrt|BPI-R4|BPI-R4-Lite|BPI-R4-Lite-SD|BPI-R4-Lite-NAND|BPI-R4-Lite-eMMC) ;;
+BPI-R4-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+*) exit 0 ;;
 esac
+
+al="$(uci -q get ieee1905.ieee1905.macaddress | tr -d ':' | tr 'A-Z' 'a-z')"
+case "$al" in
+[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])
+	hostname="BPI-R4-$(echo "$al" | cut -c7-12)" ;;
+*)
+	# No AL-MAC: a name the mesh knows as a factory name.
+	hostname="BPI-R4" ;;
+esac
+
+[ "$cur" = "$hostname" ] && exit 0
 uci set system.@system[0].hostname="$hostname"
 uci commit system
 exit 0

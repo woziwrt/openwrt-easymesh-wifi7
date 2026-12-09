@@ -263,3 +263,17 @@ mesh_config() {
 	make defconfig
 	mesh_check_config
 }
+
+# --- files baked into the image (run in openwrt/, after add_files) -----------
+# mesh/files: what the release puts on every board (boards/common/files there)
+# minus what the Lite chassis already has (19-expand-fit-rootfs, the same
+# script) and minus the BPI-R4 hostname scheme (the Lite has its own
+# 99-set-hostname in boards/bpi-r4-lite/files).
+mesh_files() {
+	cp -a "$REPO/mesh/files/." files/
+	# Image model, read by easymesh-config: a production image has the mesh
+	# baked in and must never point itself at a development package feed.
+	echo production > files/etc/easymesh-model
+	chmod +x files/etc/uci-defaults/*
+	mesh_ok "mesh files in place"
+}

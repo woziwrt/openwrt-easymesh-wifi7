@@ -46,6 +46,7 @@ add_wifi_patches
 board_tree
 add_packages
 add_files
+mesh_files
 board_packages
 
 ./scripts/feeds update -a
