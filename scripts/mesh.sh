@@ -209,12 +209,20 @@ BAKE_EOF
 #   atenl            dropped from the mesh images on 2026-09-01 (Petr)
 #   mediatek_hnat,   the mtk_hnat driver does not exist in kernel 6.12 (empty
 #   mtkhnat_util     package); mtkhnat_util starts a boot script for nothing
-# The Lite-only extras (l2tp, pptp, qos, omcproxy, attendedsysupgrade, rsyncd)
-# stay: nothing in the mesh touches them.
+#   attendedsysupgrade-common,
+#   luci-app-attendedsysupgrade
+#                    not in the release: an "upgrade" through the public ASU
+#                    server would install an image without the mesh. auc and
+#                    owut (the CLI clients) are not set in either config; the
+#                    check below keeps all four out.
+# The other Lite-only extras (l2tp, pptp, qos, omcproxy, rsyncd) stay: nothing
+# in the mesh touches them.
 mesh_lite_config() {
 	sed -i -e "s/^CONFIG_PACKAGE_atenl=y/# CONFIG_PACKAGE_atenl is not set/" \
 	       -e "s/^CONFIG_PACKAGE_kmod-mediatek_hnat=y/# CONFIG_PACKAGE_kmod-mediatek_hnat is not set/" \
-	       -e "s/^CONFIG_PACKAGE_mtkhnat_util=y/# CONFIG_PACKAGE_mtkhnat_util is not set/" .config
+	       -e "s/^CONFIG_PACKAGE_mtkhnat_util=y/# CONFIG_PACKAGE_mtkhnat_util is not set/" \
+	       -e "s/^CONFIG_PACKAGE_attendedsysupgrade-common=y/# CONFIG_PACKAGE_attendedsysupgrade-common is not set/" \
+	       -e "s/^CONFIG_PACKAGE_luci-app-attendedsysupgrade=y/# CONFIG_PACKAGE_luci-app-attendedsysupgrade is not set/" .config
 	cat >> .config <<'LITE_EOF'
 CONFIG_PACKAGE_rsyslog=y
 CONFIG_PACKAGE_libestr=y
@@ -241,14 +249,15 @@ mesh_check_config() {
 	done
 	mesh_ok "mesh stack and tuning packages are =y"
 
-	for s in mwan3 luci-app-mwan3 atenl kmod-mediatek_hnat mtkhnat_util; do
+	for s in mwan3 luci-app-mwan3 atenl kmod-mediatek_hnat mtkhnat_util \
+	         attendedsysupgrade-common luci-app-attendedsysupgrade auc owut; do
 		case "$(mesh_config_value "PACKAGE_$s")" in *"=y") mesh_die "CONFIG_PACKAGE_$s is =y - it must not be in a mesh image" ;; esac
 	done
 	# Only one wpad: the full openssl one, the others would replace it.
 	for s in wpad-basic-mbedtls wpad-mbedtls wpad-basic-openssl wpad-mini wpad-basic; do
 		case "$(mesh_config_value "PACKAGE_$s")" in *"=y") mesh_die "CONFIG_PACKAGE_$s is =y next to wpad-openssl" ;; esac
 	done
-	mesh_ok "no mwan3, atenl, hnat or second wpad"
+	mesh_ok "no mwan3, atenl, hnat, attendedsysupgrade or second wpad"
 
 	v=$(sed -n 's/^CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_\(.*\)=y$/\1/p' .config | sort | tr '\n' ' ')
 	[ "$v" = "$(printf '%s\n' $MESH_DEVICES | sort | tr '\n' ' ')" ] ||
