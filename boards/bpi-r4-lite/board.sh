@@ -41,9 +41,9 @@ board_tree() {
 	return 0
 }
 
+# luci-app-wifimgr comes from the EasyMesh feed (feed/, scripts/mesh.sh).
 board_packages() {
-	[ "$VARIANT" = standard ] || return 0
-	\cp -r "$REPO/common/packages/luci-app-wifimgr" feeds/luci/applications/luci-app-wifimgr
+	return 0
 }
 
 board_after_feeds() {

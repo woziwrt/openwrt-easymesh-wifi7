@@ -38,6 +38,7 @@ fetch_sources
 mesh_pin_feeds
 mesh_setup_iopsys_tree
 add_kernel_patches
+mesh_patch_mtk_feed
 
 cd openwrt
 bash ../mtk-openwrt-feeds/autobuild/unified/autobuild.sh "$PROFILE" prepare
@@ -50,8 +51,10 @@ board_packages
 
 ./scripts/feeds update -a
 mesh_check_feed_pins
+mesh_luci_patches
 ./scripts/feeds install -a
 mesh_iopsys_feed
+mesh_easymesh_feed
 
 board_after_feeds
 add_after_feeds
