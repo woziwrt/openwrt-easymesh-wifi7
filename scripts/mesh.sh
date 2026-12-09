@@ -41,3 +41,29 @@ mesh_check_feed_pins() {
 	done
 	mesh_ok "feeds at their pins"
 }
+
+# --- iopsys Multi-AP stack ----------------------------------------------------
+# Upstream at IOPSYS_BASE plus our overlay (iopsys/overlay). The resulting tree
+# must hash to IOPSYS_TREE; anything else means a file was lost or changed on
+# the way. Same pin and same overlay as the v0.1-preview release, so the Lite
+# runs the Multi-AP code the other nodes of the mesh run. Run in $REPO.
+mesh_setup_iopsys_tree() {
+	local tree
+	rm -rf iopsys-feed
+	git clone --reference-if-able "$MIRROR_DIR/iopsys.git" "$IOPSYS_URL" iopsys-feed \
+		|| mesh_die "clone of $IOPSYS_URL failed"
+	git -C iopsys-feed checkout -q "$IOPSYS_BASE" || mesh_die "iopsys: base $IOPSYS_BASE not found"
+	cp -a "$REPO/iopsys/overlay/." iopsys-feed/
+	tree=$(cd iopsys-feed && git add -A && git write-tree)
+	[ "$tree" = "$IOPSYS_TREE" ] || mesh_die "iopsys tree is $tree, expected $IOPSYS_TREE (overlay incomplete or changed)"
+	mesh_ok "iopsys: upstream $IOPSYS_BASE + overlay = tree $tree"
+}
+
+# Run in openwrt/, after `feeds install -a`: only the Multi-AP packages are
+# installed from the iopsys feed, not the whole feed.
+mesh_iopsys_feed() {
+	echo "src-link iopsys $REPO/iopsys-feed" >> feeds.conf.default
+	./scripts/feeds update iopsys
+	./scripts/feeds install libeasy libwifiutils libwifi libieee1905 ieee1905 \
+		ieee1905-map-plugin wifimngr map-controller map-agent
+}

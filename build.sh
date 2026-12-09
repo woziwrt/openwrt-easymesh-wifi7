@@ -36,6 +36,7 @@ esac
 
 fetch_sources
 mesh_pin_feeds
+mesh_setup_iopsys_tree
 add_kernel_patches
 
 cd openwrt
@@ -50,6 +51,7 @@ board_packages
 ./scripts/feeds update -a
 mesh_check_feed_pins
 ./scripts/feeds install -a
+mesh_iopsys_feed
 
 board_after_feeds
 add_after_feeds
