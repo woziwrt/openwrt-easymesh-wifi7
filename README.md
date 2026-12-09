@@ -242,7 +242,8 @@ sources than `v0.1-preview`) plus the same mesh layer - the same iopsys EasyMesh
 packages and the Wi-Fi patches it still needs. A Lite and the BPI-R4 / Pro 8X boxes of `v0.1-preview` run in **one mesh**.
 
 What we have run on our lab (9 Dec 2026), with a BPI-R4 Pro 8X as the main box and BPI-R4 agents (all `v0.1-preview`):
-- the Lite pairs with WPS and joins as an agent; its backhaul runs on **5 and 6 GHz at once** (MLO);
+- the Lite pairs with WPS (its own button, or from the command line) and joins as an agent; its backhaul runs on
+  **5 and 6 GHz at once** (MLO);
 - a BPI-R4 attaches **through** the Lite (Lite as its parent, both links up) - main box → Lite → BPI-R4 → BPI-R4;
 - the Lite has its own mesh identity (AL-MAC) derived from the chip, distinct from its LAN MAC.
 
@@ -250,6 +251,16 @@ Not yet: the Lite as the **main box**, TTLM driven through a Lite link, throughp
 touching it. Use it like the rest of this preview: on a test bench, not for your home network yet.
 
 Boot switch (SW3, read as A B C D): SD card **0000**, NAND **1001**, eMMC **1101**. Service port: **LAN4**.
+
+**SD → NAND → eMMC** works with the same installers as the board-support release, run on the box with this release's
+images copied to `/tmp` first (the installers otherwise download the images *without* the mesh from `bpi-r4-deploy`):
+1. from the SD system: copy `…-bpi-r4-lite-snand-img.bin` to `/tmp`, run `/root/install-dir/install-nand.sh`, choose
+   **2** (local file), type `YES`; power off, SW3 **1001**, power on. **On its first start from NAND the box restarts
+   once by itself; the eMMC only appears after that restart.**
+2. from the NAND system: copy `…-bpi-r4-lite-emmc-img.bin` to `/tmp`, run `/root/install-dir/install-emmc.sh`, choose
+   **2**, type `YES`; power off, SW3 **1101**, power on.
+3. pair it like any new box. Run on our Lite on 9 Dec 2026 (SD, NAND and eMMC, each paired, the eMMC one with the
+   buttons).
 
 ## In this pre-release
 
