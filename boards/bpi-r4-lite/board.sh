@@ -4,10 +4,25 @@
 # U-Boot and TF-A as they are; it has no M.2 key-M (no NVMe) and no MT7530
 # port LED fix. Wi-Fi is the BE14 card (mt7996e), like on the BPI-R4.
 
-# common/patches/wifi/ patches this board takes (standard variant only).
+# common/patches/wifi/ patches this board takes.
+# Mesh (openwrt-easymesh-wifi7 v0.1-preview patches/wifi): hostapd 0266-0268
+# and 0272, the ucode patches 0270, 0271, 0277 (paths moved to hostapd/ of
+# wifi-scripts) and 0280 (the release sed for the 64-character key).
+# Not taken - softmac already has the same fix: 0118 (mt76 wcid idx),
+# 0269 (TTLM ctrl parser), 0273, 0274 and 0275 (Neg-TTLM request). 0276 was
+# withdrawn in the release. 0264, btwt and the two LED patches are the
+# chassis ones, byte for byte the release ones.
 WIFI_PATCHES="
 	mac80211/0999-fix-mac80211-btwt-ap-mode-he-btwt-supported.patch
 	hostapd/0264-wpa_s-add-btwt-join-command.patch
+	hostapd/0266-mld-find-sta-pending-assoc.patch
+	hostapd/0267-mld-link-aid-offset.patch
+	hostapd/0268-mld-link-free-keeps-aid.patch
+	hostapd/0272-ctrl-iface-replies-must-not-block.patch
+	wifi-scripts/0270-wpa_supplicant-apsta-keep-aps-on-mesh-node.patch
+	wifi-scripts/0271-hostapd-restart-mld-sibling-radios.patch
+	wifi-scripts/0277-apsta-close-backhaul-bss-keep-fronthaul.patch
+	wifi-scripts/0280-ap-uc-64-char-key-is-config-key.patch
 	mt76/9999-w-mt7996-per-band-leds.patch
 	mt76/9999-w-mt76-share-tpt-led-trigger.patch
 "

@@ -72,12 +72,16 @@ add_wifi_patches() {
 
 	sh "$REPO/common/softmac-pin.sh"
 	mkdir -p package/kernel/mt76/patches package/kernel/mac80211/patches/subsys \
-		package/network/services/hostapd/patches
+		package/network/services/hostapd/patches package/network/config/wifi-scripts/patches
 	for p in $WIFI_PATCHES; do
 		case $p in
 		mt76/*)     dir=package/kernel/mt76/patches ;;
 		mac80211/*) dir=package/kernel/mac80211/patches/subsys ;;
 		hostapd/*)  dir=package/network/services/hostapd/patches ;;
+		# hostapd.uc and wpa_supplicant.uc are installed by wifi-scripts
+		# (softmac_wifi-scripts, directory hostapd/), not by hostapd.
+		wifi-scripts/*) dir=package/network/config/wifi-scripts/patches ;;
+		*) echo "add_wifi_patches: no target for $p" >&2; exit 1 ;;
 		esac
 		\cp "$REPO/common/patches/wifi/$p" "$dir/"
 	done
