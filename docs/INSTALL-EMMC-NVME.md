@@ -142,6 +142,12 @@ sh /tmp/install-nand-pro8x.sh
 It asks `[y/N]` for the cable (answer `y`) and, instead of `YES`, **Enter** to write - Ctrl+C cancels. The first start
 from NAND took about three minutes in our lab and may print `UBI: Bad EC magic` lines; that is normal.
 
+**A Pro 8X that already has a system on an NVMe disk starts that one, not the NAND**, even with the switch on NAND: its
+boot loader tries the NVMe first. You notice it when the box comes back named `BPI-R4-NVMe-…` and `ls /dev/mmcblk0`
+finds nothing (the eMMC is only visible from the NAND system). On that NVMe system run `boot-nand`: it renames the
+NVMe boot file to `….itb.bak` (nothing is erased) and restarts into the NAND system. `boot-nvme`, run from the NAND
+system, undoes it. (Seen on our lab Pro 8X on 9 Dec 2026, whose NVMe still held an earlier install.)
+
 **2a. From NAND: eMMC**
 ```sh
 wget -O /tmp/install-emmc-pro8x.sh https://raw.githubusercontent.com/woziwrt/openwrt-easymesh-wifi7/emmc-nvme/scripts/install/pro-8x/install-emmc-pro8x.sh

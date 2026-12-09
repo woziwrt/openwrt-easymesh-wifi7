@@ -51,7 +51,8 @@ certification is not a goal of this project.*
 **You need:**
 - **2 boxes** to see the core of it (a controller and one agent over a multi-link backhaul, TTLM on that link);
 - **3 or more** to see a real mesh (chains, choice of parent, relaying);
-- Banana Pi **BPI-R4** (4 GB or 8 GB) or **BPI-R4 Pro 8X**, each with the **BPI-R4-NIC-BE14** Wi-Fi 7 card (MT7996);
+- Banana Pi **BPI-R4** (4 GB or 8 GB), **BPI-R4 Pro 8X** or - as a preview - **BPI-R4 Lite** (see
+  [BPI-R4 Lite](#bpi-r4-lite-preview)), each with the **BPI-R4-NIC-BE14** Wi-Fi 7 card (MT7996);
   **the card is the part that differs most from box to box.** Some are noisier than others, a 6 GHz antenna chain can be
   weak, now and then the card does not start at boot, and on its multi-link setup a Wi-Fi reload is not reliable (the mesh
   restarts the box instead). Most odd behaviour we met came from a card or its antennas, not from the mesh: check
@@ -73,10 +74,12 @@ Everything is on the [Releases](https://github.com/woziwrt/openwrt-easymesh-wifi
 |---|---|---|
 | **to run the mesh** (recommended) | **v0.1-preview** | `…-sdcard.img.gz` for your board, written to an SD card |
 | to upgrade a box that already runs it | **v0.1-preview** | `…-squashfs-sysupgrade.itb` for your board (see *Upgrading*) |
+| a **BPI-R4 Lite** in the mesh (preview) | **lite-preview** | `…-bpi-r4-lite-sdcard.img.gz`, see [BPI-R4 Lite](#bpi-r4-lite-preview) |
 | to check a download | the same release | `SHA256SUMS` |
 | eMMC or NVMe instead of the SD card (experimental) | *Experimental: eMMC/NVMe install images* | nothing by hand - the installers fetch it, see [docs/INSTALL-EMMC-NVME.md](docs/INSTALL-EMMC-NVME.md) |
 
-The board is in the file name: `bananapi_bpi-r4` (4 GB), `bananapi_bpi-r4-8gb`, `bananapi_bpi-r4-pro-8x`. Everything else on
+The board is in the file name: `bananapi_bpi-r4` (4 GB), `bananapi_bpi-r4-8gb`, `bananapi_bpi-r4-pro-8x`,
+`bananapi_bpi-r4-lite`. Everything else on
 GitHub - tags, branches, folders - is explained in [What is where](#what-is-where).
 
 ### 1. Prepare the cards
@@ -92,8 +95,9 @@ checks what it wrote.
 | BPI-R4, 4 GB | `openwrt-mediatek-filogic-bananapi_bpi-r4-sdcard.img.gz` |
 | BPI-R4, 8 GB | `openwrt-mediatek-filogic-bananapi_bpi-r4-8gb-sdcard.img.gz` |
 | BPI-R4 Pro 8X | `openwrt-mediatek-filogic-bananapi_bpi-r4-pro-8x-sdcard.img.gz` |
+| BPI-R4 Lite (release **lite-preview**) | `openwrt-mediatek-filogic-bananapi_bpi-r4-lite-sdcard.img.gz` |
 
-Set the boot switch of every box to SD (**A = 1, B = 1**). Like stock OpenWrt, every box starts at `http://192.168.1.1` with the user
+Set the boot switch of every box to SD (**A = 1, B = 1**; on the BPI-R4 Lite all four switches to **0**). Like stock OpenWrt, every box starts at `http://192.168.1.1` with the user
 `root` and **no password** (just click *Log in*). Until a box is set up, its Wi-Fi `OpenWrt-MLD` also uses the published
 key `12345678`: build the mesh with nobody else in range, and set root passwords afterwards (step 4).
 
@@ -208,6 +212,7 @@ at **`192.168.1.1`** on every box, whatever the mesh is doing, across upgrades:
 |---|---|
 | BPI-R4 (4 GB, 8 GB) | **LAN3** |
 | BPI-R4 Pro 8X | **LAN1** (`mxl_lan0`) |
+| BPI-R4 Lite | **LAN4** (`lan3`; its sockets are labelled LAN1-LAN4) |
 
 - **The box gives your computer an address there** (no gateway, no DNS, so your computer keeps its internet from
   elsewhere). A fixed address such as `192.168.1.2`, mask `255.255.255.0`, no gateway, works too.
@@ -227,6 +232,24 @@ while the main box does. Afterwards the tree may not be the one you had (each bo
 after the main box the mesh may come back as a star for 10 to a few tens of minutes (see *Known limitations*); put a
 box back with *Move…* - the move is measured and undone if it is not faster. This is for boxes running from the SD card:
 **do not `sysupgrade` a box installed to eMMC or NVMe yet** (see [docs/INSTALL-EMMC-NVME.md](docs/INSTALL-EMMC-NVME.md)).
+
+### BPI-R4 Lite (preview)
+
+The BPI-R4 Lite (MT7987A, 2 GB) with the same BPI-R4-NIC-BE14 card has its own release, **`lite-preview`**. It is built
+from the branch [`lite`](https://github.com/woziwrt/openwrt-easymesh-wifi7/tree/lite): the board support of our
+[`bpi-r4-deploy`](https://github.com/woziwrt/bpi-r4-deploy) Lite release (newer OpenWrt 25.12 and MediaTek Wi-Fi
+sources than `v0.1-preview`) plus the same mesh layer - the same iopsys EasyMesh stack at the same revision, our
+packages and the Wi-Fi patches it still needs. A Lite and the BPI-R4 / Pro 8X boxes of `v0.1-preview` run in **one mesh**.
+
+What we have run on our lab (9 Dec 2026), with a BPI-R4 Pro 8X as the main box and BPI-R4 agents (all `v0.1-preview`):
+- the Lite pairs with WPS and joins as an agent; its backhaul runs on **5 and 6 GHz at once** (MLO);
+- a BPI-R4 attaches **through** the Lite (Lite as its parent, both links up) - main box → Lite → BPI-R4 → BPI-R4;
+- the Lite has its own mesh identity (AL-MAC) derived from the chip, distinct from its LAN MAC.
+
+Not yet: the Lite as the **main box**, TTLM driven through a Lite link, throughput figures, a night without anyone
+touching it. Use it like the rest of this preview: on a test bench, not for your home network yet.
+
+Boot switch (SW3, read as A B C D): SD card **0000**, NAND **1001**, eMMC **1101**. Service port: **LAN4**.
 
 ## In this pre-release
 
@@ -344,6 +367,11 @@ the deaf-link guard are switched on the boxes with
 
 This is a preview. What is not done yet, or not done well:
 
+- **A box moved by hand can be unreachable for a few minutes.** After *Move…* (or a trial move) the old parent keeps
+  the box listed as its station until it notices the box is gone; meanwhile part of the traffic to that box still goes
+  the old way and is lost. In our lab it settled by itself in about 3.5 minutes; once it did not until the moved box was
+  restarted. To be fixed by
+  telling the old parent to drop the station at the moment of the move.
 - **Failover to LTE watches the cable and the first router, not the internet behind it.** A pulled cable, or a router
   in front of the box that is switched off, moves the mesh to LTE in about 10 s. If that router stays up but loses its
   own internet connection, the mesh stays on the cable and has no internet until the router recovers. Checking the
