@@ -8,6 +8,8 @@
 # Mesh (openwrt-easymesh-wifi7 v0.1-preview patches/wifi): hostapd 0266-0268
 # and 0272, the ucode patches 0270, 0271, 0277 (paths moved to hostapd/ of
 # wifi-scripts) and 0280 (the release sed for the 64-character key).
+# 0281 (Lite only): ap_isolate from UCI as upstream and on the release nodes;
+# softmac_wifi-scripts sets it on every AP.
 # Not taken - softmac already has the same fix: 0118 (mt76 wcid idx),
 # 0269 (TTLM ctrl parser), 0273, 0274 and 0275 (Neg-TTLM request). 0276 was
 # withdrawn in the release. 0264, btwt and the two LED patches are the
@@ -23,6 +25,7 @@ WIFI_PATCHES="
 	wifi-scripts/0271-hostapd-restart-mld-sibling-radios.patch
 	wifi-scripts/0277-apsta-close-backhaul-bss-keep-fronthaul.patch
 	wifi-scripts/0280-ap-uc-64-char-key-is-config-key.patch
+	wifi-scripts/0281-ap-uc-ap-isolate-from-uci.patch
 	mt76/9999-w-mt7996-per-band-leds.patch
 	mt76/9999-w-mt76-share-tpt-led-trigger.patch
 "

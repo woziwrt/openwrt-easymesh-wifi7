@@ -1,0 +1,27 @@
+From: Petr Wozniak <petr.wozniak@gmail.com>
+Subject: [PATCH] wifi-scripts: ap.uc: ap_isolate from UCI, as upstream
+
+softmac_wifi-scripts 17e9e28 ("fix hw path binding issue for two STAs have
+traffic in same BSS") sets ap_isolate=1 on every AP, whatever the UCI
+option `isolate` says, so that traffic between two stations of one BSS goes
+up to the bridge (hairpin) and can be bound to the hardware flow path.
+
+The mesh nodes of the release (BPI-R4, Pro 8X) run the upstream OpenWrt
+logic: ap_isolate follows `isolate` (alias of ap_isolate, default off) and
+is forced on only together with multicast_to_unicast or proxy_arp. A mesh
+node must not differ from the others in how its APs forward, so restore
+the upstream lines.
+
+--- a/files-ucode/usr/share/ucode/wifi/ap.uc
++++ b/files-ucode/usr/share/ucode/wifi/ap.uc
+@@ -43,8 +43,8 @@ function iface_setup(config) {
+ 	else
+ 		append('bss', config.ifname);
+ 
+-
+-	config.ap_isolate = 1;
++	if (config.multicast_to_unicast || config.proxy_arp)
++		config.ap_isolate = 1;
+ 
+ 	if (config.proxy_arp)
+ 		set_default(config, 'na_mcast_to_ucast', true);
