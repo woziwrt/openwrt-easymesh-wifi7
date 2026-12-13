@@ -11,7 +11,7 @@
 # What it takes from this repository:
 #   - feed/ EasyMesh packages       recompiled in the full build's SDK
 #   - feed/luci-app-*               laid over the image as files
-#   - patches/wifi/ 0270 0271 0277  the hostapd ucode scripts they patch,
+#   - patches/wifi/wifi-scripts/ 0270 0271 0277  the hostapd ucode scripts they patch,
 #                                   laid over the image as files
 #   - patches/luci/                 the LuCI files they patch, laid over
 # Everything else comes from the full build as it was: kernel, drivers,
@@ -100,16 +100,18 @@ OV="$W/overlay"
 rm -rf "$OV" && mkdir -p "$OV"
 [ -d "$ARCH/files" ] && cp -a "$ARCH/files/." "$OV/"
 
-# hostapd ucode scripts: MTK's version at the pin + our patches
+# hostapd ucode scripts: softmac_wifi-scripts at its pin (directory hostapd/,
+# installed by wifi-scripts since the softmac sources) + our patches
 T="$W/tmp" && rm -rf "$T" && mkdir -p "$T/hostapd"
-HPF=autobuild/unified/filogic/mac80211/25.12/files/package/network/services/hostapd/files
 for f in wpa_supplicant.uc hostapd.uc; do
-	git -C "$MTK_GIT" show "$MTK_COMMIT:$HPF/$f" > "$T/hostapd/$f"
+	curl -fsS -o "$T/hostapd/$f" \
+		"https://raw.githubusercontent.com/mediatek/softmac_wifi-scripts/$SOFTMAC_WIFI_SCRIPTS/hostapd/$f" \
+		|| die "softmac_wifi-scripts $SOFTMAC_WIFI_SCRIPTS: no hostapd/$f"
 done
-# same list and order as em_apply_wifi_patches in scripts/common.sh
+# same order as EM_WIFI_PATCHES in scripts/common.sh
 for p in 0270-wpa_supplicant-apsta-keep-aps-on-mesh-node 0271-hostapd-restart-mld-sibling-radios \
          0277-apsta-close-backhaul-bss-keep-fronthaul; do
-	patch -s -p1 -d "$T/hostapd" < "$REPO/patches/wifi/$p.patch" || die "$p does not apply"
+	patch -s -p1 -d "$T" < "$REPO/patches/wifi/wifi-scripts/$p.patch" || die "$p does not apply"
 done
 mkdir -p "$OV/usr/share/hostap"
 cp "$T/hostapd/wpa_supplicant.uc" "$T/hostapd/hostapd.uc" "$OV/usr/share/hostap/"

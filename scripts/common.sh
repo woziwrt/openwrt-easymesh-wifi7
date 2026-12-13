@@ -162,51 +162,67 @@ em_patch_mtk_feed() {
 	sed -i "s/^cmake_minimum_required(VERSION 2\.8)/cmake_minimum_required(VERSION 3.5)/" \
 		mtk-openwrt-feeds/feed/app/mt76-vendor/src/CMakeLists.txt
 
-	em_apply_wifi_patches
 }
 
 # Wi-Fi patches - identical on every node, whatever the board.
 # Why each one exists is in its own commit message (patches/wifi/*.patch).
+# Since MTK feed c21f3b36 (2026-10-22) mt76, mac80211, hostapd, iw and
+# wifi-scripts come from github.com/mediatek/softmac_*, and since 343661b5
+# (2026-12-01) as OpenWrt feeds that the package Makefiles copy (MTK_WIFI_FEED):
+# the feed has no patch directories for them any more. After `autobuild.sh
+# prepare` the sources are pinned (scripts/softmac-pin.sh) and our patches go
+# straight into the OpenWrt packages, applied on top of the softmac sources.
+# Run in openwrt/.
+#
+# The list is the release set checked against the softmac sources (2026-12-09,
+# BPI-R4 Lite mesh, branch lite, commit 1dab1d9), the same on every node:
+#   hostapd 0264 (BTWT join), 0266, 0267, 0268 (MLD), 0272 (ctrl replies);
+#   wifi-scripts 0270, 0271, 0277 - the release patches with the paths moved:
+#   hostapd.uc and wpa_supplicant.uc are installed by wifi-scripts (directory
+#   hostapd/) now, not by MTK's overlay of hostapd/files; 0280 is the release
+#   em_fix_wifi_scripts sed (64-character key in ap.uc) as a package patch;
+#   0281 keeps ap_isolate under UCI - softmac_wifi-scripts forces it on every
+#   AP, the release nodes followed UCI, and all nodes must forward alike;
+#   mac80211 BTWT AP mode and the two mt76 LED patches, as in the release.
+# Not taken, softmac already carries the same fix: 0118 (mt76 wcid idx), 0269
+# (TTLM ctrl parser), 0273, 0274, 0275 (Neg-TTLM request). 0276 was withdrawn.
+EM_WIFI_PATCHES="
+	mac80211/0999-fix-mac80211-btwt-ap-mode-he-btwt-supported.patch
+	hostapd/0264-wpa_s-add-btwt-join-command.patch
+	hostapd/0266-mld-find-sta-pending-assoc.patch
+	hostapd/0267-mld-link-aid-offset.patch
+	hostapd/0268-mld-link-free-keeps-aid.patch
+	hostapd/0272-ctrl-iface-replies-must-not-block.patch
+	wifi-scripts/0270-wpa_supplicant-apsta-keep-aps-on-mesh-node.patch
+	wifi-scripts/0271-hostapd-restart-mld-sibling-radios.patch
+	wifi-scripts/0277-apsta-close-backhaul-bss-keep-fronthaul.patch
+	wifi-scripts/0280-ap-uc-64-char-key-is-config-key.patch
+	wifi-scripts/0281-ap-uc-ap-isolate-from-uci.patch
+	mt76/9999-w-mt7996-per-band-leds.patch
+	mt76/9999-w-mt76-share-tpt-led-trigger.patch
+"
 em_apply_wifi_patches() {
-	local W="$REPO/patches/wifi"
-	local HP="$MTK_MAC80211/package/network/services/hostapd"
-	local MT="$MTK_MAC80211/package/kernel/mt76/patches"
-	local p
-
-	cp "$W/999-fix-01-mac80211-btwt-ap-mode.patch" \
-		"$MTK_MAC80211/package/kernel/mac80211/patches/subsys/0999-fix-mac80211-btwt-ap-mode-he-btwt-supported.patch"
-
-	for p in 0264-wpa_s-add-btwt-join-command 0266-mld-find-sta-pending-assoc \
-	         0267-mld-link-aid-offset 0268-mld-link-free-keeps-aid \
-	         0269-ttlm-ctrl-iface-parser-fixes 0272-ctrl-iface-replies-must-not-block \
-	         0273-neg-ttlm-request-element-length 0274-neg-ttlm-keep-dialog-token-across-parse \
-	         0275-neg-ttlm-request-no-uninitialised-pointers; do
-		cp "$W/$p.patch" "$HP/patches/$p.patch"
+	local p dir
+	sh "$REPO/scripts/softmac-pin.sh" || em_die "softmac sources could not be pinned"
+	mkdir -p package/kernel/mt76/patches package/kernel/mac80211/patches/subsys \
+		package/network/services/hostapd/patches package/network/config/wifi-scripts/patches
+	for p in $EM_WIFI_PATCHES; do
+		case $p in
+		mt76/*)         dir=package/kernel/mt76/patches ;;
+		mac80211/*)     dir=package/kernel/mac80211/patches/subsys ;;
+		hostapd/*)      dir=package/network/services/hostapd/patches ;;
+		wifi-scripts/*) dir=package/network/config/wifi-scripts/patches ;;
+		*) em_die "em_apply_wifi_patches: no target for $p" ;;
+		esac
+		cp "$REPO/patches/wifi/$p" "$dir/" || em_die "missing patches/wifi/$p"
 	done
-
-	# These change MTK's overlay of hostapd/files (ucode scripts), which is
-	# not a patch series, so they are applied directly, in this order.
-	# 0276 (20 s grace before a lost backhaul stops the APs) is NOT applied:
-	# siblings that lose their parent kept their backhaul BSS up and joined
-	# each other - an island with no path to the controller (2026-09-27,
-	# kitchen + hall + corridor after a corridor reboot). 0277 replaces it:
-	# the backhaul BSS closes at once, only the fronthaul waits.
-	for p in 0270-wpa_supplicant-apsta-keep-aps-on-mesh-node 0271-hostapd-restart-mld-sibling-radios \
-	         0277-apsta-close-backhaul-bss-keep-fronthaul; do
-		patch -p1 -N -d "$HP/files" < "$W/$p.patch" || em_die "$p does not apply"
-	done
-
-	# 0118 is a backport of MTK 73e7f7db under MTK's own file name, so moving
-	# the pin past that commit replaces this copy instead of applying it twice.
-	cp "$W/0118-cp-mtk-mt76-mt7996-Update-wcid-idx-when-sending-null-fu.patch" "$MT/"
-	cp "$W/999-wifi-01-mt7996-per-band-leds.patch" "$MT/9999-w-mt7996-per-band-leds.patch"
-	cp "$W/999-wifi-02-mt76-share-tpt-led-trigger.patch" "$MT/9999-w-mt76-share-tpt-led-trigger.patch"
-	em_ok "Wi-Fi patches in place"
+	em_ok "Wi-Fi patches in place ($(echo $EM_WIFI_PATCHES | wc -w) patches)"
 }
 
 em_prepare() {
 	cd "$WORK_DIR/openwrt" || em_die "no openwrt tree"
 	bash ../mtk-openwrt-feeds/autobuild/unified/autobuild.sh "$AUTOBUILD_TARGET" prepare
+	em_apply_wifi_patches
 }
 
 # --- 3) board files into the prepared tree (run in openwrt/) -----------------
@@ -305,23 +321,6 @@ em_setup_feeds() {
 		easymesh-wifi easymesh-api easymesh-trace luci-app-easymesh luci-app-wifimgr
 
 	cp "$BOARD_DIR/fit.sh" package/utils/fitblk/files/fit.sh
-	em_fix_wifi_scripts
-}
-
-# wifi-scripts: `config.wpa_psk = key` is a typo for `config.key`. It runs only
-# for a passphrase of exactly 64 characters, then ucode throws on the undeclared
-# variable and the whole radio stays down - it looks exactly like a driver fault.
-# Guarded: a no-op once upstream fixes it, and a stop if the line changes shape.
-em_fix_wifi_scripts() {
-	local f=package/network/config/wifi-scripts/files-ucode/usr/share/ucode/wifi/ap.uc
-	if grep -q 'config\.wpa_psk = key;' "$f"; then
-		sed -i 's/config\.wpa_psk = key;/config.wpa_psk = config.key;/' "$f"
-		em_ok "wifi-scripts: ap.uc fixed (config.wpa_psk = key -> config.key)"
-	elif grep -q 'config\.wpa_psk = config\.key;' "$f"; then
-		em_ok "wifi-scripts: ap.uc already correct upstream"
-	else
-		em_die "ap.uc has neither the bug nor the fix - upstream changed, check $f"
-	fi
 }
 
 # --- 5) configuration --------------------------------------------------------

@@ -18,8 +18,8 @@ first, then brought up. During a full `wifi` they are torn down by netifd
 within that time and skipped. With this, single-radio restarts keep 3/3 and
 2/2 links on all three radios.
 
---- a/hostapd.uc	2026-09-18 18:37:55.765435795 +0200
-+++ b/hostapd.uc	2026-09-18 18:37:55.833334877 +0200
+--- a/hostapd/hostapd.uc	2026-09-18 18:37:55.765435795 +0200
++++ b/hostapd/hostapd.uc	2026-09-18 18:37:55.833334877 +0200
 @@ -1,5 +1,6 @@
  let libubus = require("ubus");
  import { open, readfile, access } from "fs";

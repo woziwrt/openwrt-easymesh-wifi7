@@ -61,8 +61,8 @@ back under another node in 6 s with its APs never stopped. A child that
 is refused sees status 1 in its log, although sta_auth returns 17.
 
 ---
---- a/wpa_supplicant.uc
-+++ b/wpa_supplicant.uc
+--- a/hostapd/wpa_supplicant.uc
++++ b/hostapd/wpa_supplicant.uc
 @@ -20,6 +20,8 @@
  wpas.data.iface_ubus = {};
  wpas.data.macaddr_list = {};
@@ -286,8 +286,8 @@ is refused sees status 1 in its log, although sta_auth returns 17.
  		iface_event("remove", name);
  		iface_ubus_remove(name);
  	},
---- a/hostapd.uc
-+++ b/hostapd.uc
+--- a/hostapd/hostapd.uc
++++ b/hostapd/hostapd.uc
 @@ -1274,6 +1274,144 @@
  	hostapd.data.mld_sibling_timer = uloop.timer(3000, mld_sibling_restart_run);
  }

@@ -12,8 +12,8 @@ APs - it needs the radio free to join a parent on another channel, and its
 COMPLETED restarts them there. Other stations leave them alone. Elsewhere an
 AP is stopped only when no station on that radio is connected.
 
---- a/wpa_supplicant.uc	2026-09-18 16:59:57.778857307 +0200
-+++ b/wpa_supplicant.uc	2026-09-18 18:07:27.091294443 +0200
+--- a/hostapd/wpa_supplicant.uc	2026-09-18 16:59:57.778857307 +0200
++++ b/hostapd/wpa_supplicant.uc	2026-09-18 18:07:27.091294443 +0200
 @@ -19,6 +19,7 @@
  wpas.data.iface_phy = {};
  wpas.data.iface_ubus = {};
