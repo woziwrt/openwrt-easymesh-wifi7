@@ -203,6 +203,8 @@ EM_WIFI_PATCHES="
 "
 em_apply_wifi_patches() {
 	local p dir
+	# pins.conf is sourced, not exported: softmac-pin.sh runs in its own shell
+	export SOFTMAC_MT76 SOFTMAC_MAC80211 SOFTMAC_HOSTAPD SOFTMAC_IW SOFTMAC_WIFI_SCRIPTS
 	sh "$REPO/scripts/softmac-pin.sh" || em_die "softmac sources could not be pinned"
 	mkdir -p package/kernel/mt76/patches package/kernel/mac80211/patches/subsys \
 		package/network/services/hostapd/patches package/network/config/wifi-scripts/patches
