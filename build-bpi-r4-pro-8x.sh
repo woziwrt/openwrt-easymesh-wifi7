@@ -53,6 +53,22 @@ rm -f "$P/999-eth-06-mtk_eth_soc-support-ethernet-passive-mux.patch" \
       "$P/046-v6.19-arm64-dts-mediatek-mt7988a-bpi-r4-pro-add-dts.patch" \
       "$P/999-dsa-08-add-mxl862xx-serdes-port1-mux-selection.patch" \
       "$P/999-dts-mt7988a-bananapi-bpi-r4-pro-01-arm64-dts-mediatek-add-bananapi-bpi-r4-pro-support.patch"
+# MTK 57e84dafe (2026-12) adds irqchip.gicv3_pseudo_nmi=1 to the bootargs of
+# every filogic board in one patch, including the bpi-r4-pro DTS removed above.
+# Drop only that file's part; our 046 has its own bootargs and stays as it is.
+python3 - "$P/999-dts-mt798x-rfb-02-arm64-dts-mediatek-enable-pseudo-nmi.patch" <<'NMI_EOF'
+import os, re, sys
+f = sys.argv[1]
+if not os.path.exists(f):
+    sys.exit(0)
+c = open(f).read()
+pro = "--- a/arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro.dts\n"
+assert c.count(pro) == 1, "pseudo-nmi patch: bpi-r4-pro.dts section not found once"
+c2 = re.sub(r"(?ms)^--- a/arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro\.dts\n.*?(?=^--- a/)", "", c)
+assert pro not in c2 and c2.count("--- a/") == c.count("--- a/") - 1
+open(f, "w").write(c2)
+print("pseudo-nmi patch: bpi-r4-pro.dts section dropped - OK")
+NMI_EOF
 
 em_install_board_files
 
