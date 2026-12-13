@@ -6,38 +6,41 @@ in the trees we build from yet. The files are the source of truth - each one say
 
 | Where | Patches |
 |---|---|
-| [Wi-Fi: hostapd, wpa_supplicant, mac80211, mt76](#wi-fi-hostapd-wpa_supplicant-mac80211-mt76) | 16 |
+| [Wi-Fi: hostapd, wpa_supplicant, mac80211, mt76](#wi-fi-hostapd-wpa_supplicant-mac80211-mt76) | 13 |
 | [iopsys ieee1905](#iopsys-ieee1905) | 12 |
 | [iopsys map-controller](#iopsys-map-controller) | 90 |
 | [iopsys map-agent](#iopsys-map-agent) | 75 |
 | [iopsys libwifi](#iopsys-libwifi) | 23 |
 | [iopsys wifimngr](#iopsys-wifimngr) | 2 |
-| [Kernel, U-Boot and board support](#kernel-u-boot-and-board-support) | 11 |
+| [Kernel, U-Boot and board support](#kernel-u-boot-and-board-support) | 10 |
 | [LuCI](#luci) | 1 |
-| **Total** | **230** |
+| **Total** | **226** |
 
 ## Wi-Fi: hostapd, wpa_supplicant, mac80211, mt76
 
-Applied on top of the MediaTek OpenWrt feed.
+The Wi-Fi stack comes from MediaTek's `softmac_*` repositories (mt76, mac80211, hostapd, iw,
+wifi-scripts) at the commits in [`pins.conf`](../pins.conf). These patches go into the OpenWrt
+packages after the MediaTek autobuild prepare step, one directory per package (`patches/wifi/<package>/`).
 
 | Patch | What it does |
 |---|---|
-| [`0118-cp-mtk-mt76-mt7996-Update-wcid-idx-when-sending-null-fu.patch`](../patches/wifi/0118-cp-mtk-mt76-mt7996-Update-wcid-idx-when-sending-null-fu.patch) | mtk: mt76: mt7996: Update wcid idx when sending null func *(by Peter Chiu)* |
-| [`0264-wpa_s-add-btwt-join-command.patch`](../patches/wifi/0264-wpa_s-add-btwt-join-command.patch) | wpa_supplicant: add JOIN_BTWT command for broadcast TWT membership |
-| [`0266-mld-find-sta-pending-assoc.patch`](../patches/wifi/0266-mld-find-sta-pending-assoc.patch) | AP MLD: find a station that has been answered but not yet acked |
-| [`0267-mld-link-aid-offset.patch`](../patches/wifi/0267-mld-link-aid-offset.patch) | AP MLD: mark the link AID with the same offset it was allocated with |
-| [`0268-mld-link-free-keeps-aid.patch`](../patches/wifi/0268-mld-link-free-keeps-aid.patch) | AP MLD: one AID bit per sta_info, and a peer interface that belongs to the station |
-| [`0269-ttlm-ctrl-iface-parser-fixes.patch`](../patches/wifi/0269-ttlm-ctrl-iface-parser-fixes.patch) | hostapd: fix three bugs in the Neg-TTLM ctrl_iface parser |
-| [`0270-wpa_supplicant-apsta-keep-aps-on-mesh-node.patch`](../patches/wifi/0270-wpa_supplicant-apsta-keep-aps-on-mesh-node.patch) | wpa_supplicant.uc: apsta must not stop the APs of a mesh node |
-| [`0271-hostapd-restart-mld-sibling-radios.patch`](../patches/wifi/0271-hostapd-restart-mld-sibling-radios.patch) | hostapd.uc: restart every radio of an MLD when one of them restarts |
-| [`0272-ctrl-iface-replies-must-not-block.patch`](../patches/wifi/0272-ctrl-iface-replies-must-not-block.patch) | hostapd: ctrl_iface replies must not block |
-| [`0273-neg-ttlm-request-element-length.patch`](../patches/wifi/0273-neg-ttlm-request-element-length.patch) | hostapd: size the Neg-TTLM request element for 1-octet link maps |
-| [`0274-neg-ttlm-keep-dialog-token-across-parse.patch`](../patches/wifi/0274-neg-ttlm-keep-dialog-token-across-parse.patch) | hostapd: keep the Neg-TTLM dialog token across parsing the request |
-| [`0275-neg-ttlm-request-no-uninitialised-pointers.patch`](../patches/wifi/0275-neg-ttlm-request-no-uninitialised-pointers.patch) | hostapd: Neg-TTLM request - no uninitialised pointers, no clobbered map |
-| [`0277-apsta-close-backhaul-bss-keep-fronthaul.patch`](../patches/wifi/0277-apsta-close-backhaul-bss-keep-fronthaul.patch) | apsta: close the backhaul BSS at once, keep the fronthaul 20 s |
-| [`999-fix-01-mac80211-btwt-ap-mode.patch`](../patches/wifi/999-fix-01-mac80211-btwt-ap-mode.patch) | mac80211: allow BTWT membership join in AP mode regardless of he_btwt_supported |
-| [`999-wifi-01-mt7996-per-band-leds.patch`](../patches/wifi/999-wifi-01-mt7996-per-band-leds.patch) | wifi: mt76: mt7996: register a LED classdev for every band |
-| [`999-wifi-02-mt76-share-tpt-led-trigger.patch`](../patches/wifi/999-wifi-02-mt76-share-tpt-led-trigger.patch) | wifi: mt76: share the throughput LED trigger across all bands |
+| [`0264-wpa_s-add-btwt-join-command.patch`](../patches/wifi/hostapd/0264-wpa_s-add-btwt-join-command.patch) | wpa_supplicant: add JOIN_BTWT command for broadcast TWT membership |
+| [`0266-mld-find-sta-pending-assoc.patch`](../patches/wifi/hostapd/0266-mld-find-sta-pending-assoc.patch) | AP MLD: find a station that has been answered but not yet acked |
+| [`0267-mld-link-aid-offset.patch`](../patches/wifi/hostapd/0267-mld-link-aid-offset.patch) | AP MLD: mark the link AID with the same offset it was allocated with |
+| [`0268-mld-link-free-keeps-aid.patch`](../patches/wifi/hostapd/0268-mld-link-free-keeps-aid.patch) | AP MLD: one AID bit per sta_info, and a peer interface that belongs to the station |
+| [`0270-wpa_supplicant-apsta-keep-aps-on-mesh-node.patch`](../patches/wifi/wifi-scripts/0270-wpa_supplicant-apsta-keep-aps-on-mesh-node.patch) | wpa_supplicant.uc: apsta must not stop the APs of a mesh node |
+| [`0271-hostapd-restart-mld-sibling-radios.patch`](../patches/wifi/wifi-scripts/0271-hostapd-restart-mld-sibling-radios.patch) | hostapd.uc: restart every radio of an MLD when one of them restarts |
+| [`0272-ctrl-iface-replies-must-not-block.patch`](../patches/wifi/hostapd/0272-ctrl-iface-replies-must-not-block.patch) | hostapd: ctrl_iface replies must not block |
+| [`0277-apsta-close-backhaul-bss-keep-fronthaul.patch`](../patches/wifi/wifi-scripts/0277-apsta-close-backhaul-bss-keep-fronthaul.patch) | apsta: close the backhaul BSS at once, keep the fronthaul 20 s |
+| [`0280-ap-uc-64-char-key-is-config-key.patch`](../patches/wifi/wifi-scripts/0280-ap-uc-64-char-key-is-config-key.patch) | wifi-scripts: ap.uc: a 64-character key is config.key |
+| [`0281-ap-uc-ap-isolate-from-uci.patch`](../patches/wifi/wifi-scripts/0281-ap-uc-ap-isolate-from-uci.patch) | wifi-scripts: ap.uc: ap_isolate from UCI, as upstream |
+| [`0999-fix-mac80211-btwt-ap-mode-he-btwt-supported.patch`](../patches/wifi/mac80211/0999-fix-mac80211-btwt-ap-mode-he-btwt-supported.patch) | mac80211: allow BTWT membership join in AP mode regardless of he_btwt_supported |
+| [`9999-w-mt76-share-tpt-led-trigger.patch`](../patches/wifi/mt76/9999-w-mt76-share-tpt-led-trigger.patch) | wifi: mt76: share the throughput LED trigger across all bands |
+| [`9999-w-mt7996-per-band-leds.patch`](../patches/wifi/mt76/9999-w-mt7996-per-band-leds.patch) | wifi: mt76: mt7996: register a LED classdev for every band |
+
+No longer carried, because the pinned softmac sources have the same fix: `0118` (mt76 wcid index for
+null frames), `0269`, `0273`, `0274`, `0275` (Neg-TTLM parsing and request element). `0280` replaces the
+build-time edit of `ap.uc` the build used to make.
 
 ## iopsys ieee1905
 
@@ -284,13 +287,15 @@ Device tree, boot from NVMe, Ethernet and SFP fixes.
 | [`999-fitblk-02-w-add-bpi-r4-nvme-fitblk.patch`](../patches/kernel/999-fitblk-02-w-add-bpi-r4-nvme-fitblk.patch) | block: fitblk: find the FIT image on an NVMe root disk |
 | [`999-vendor-01-amnt-macaddr-flat.patch`](../patches/mtk-feed/999-vendor-01-amnt-macaddr-flat.patch) | mt76-vendor: send the air-monitor MAC as six bytes, not as a nest |
 | [`999-eth-21-mtk-gdm-rx-fsm-reset.patch`](../patches/mtk-feed/kernel/999-eth-21-mtk-gdm-rx-fsm-reset.patch) | net: ethernet: mtk_eth_soc: reset GDM Rx FSM on 10G->1G mode change |
-| [`999-pcs-10-lynxi-hold-link-down-on-invalid-speed.patch`](../patches/mtk-feed/kernel/999-pcs-10-lynxi-hold-link-down-on-invalid-speed.patch) | net: pcs: mtk-lynxi: don't report link up with unresolved |
 | [`999-sfp-10-additional-quirks.patch`](../patches/mtk-feed/kernel/999-sfp-10-additional-quirks.patch) | SFP module quirks (additional entries in the quirk table) *(by -)* |
 | [`999-sfp-11-rtl8261be-mdio-none.patch`](../patches/mtk-feed/kernel/999-sfp-11-rtl8261be-mdio-none.patch) | net: phy: sfp: probe for RollBall I2C-to-MDIO bridge in mdio-i2c |
 | [`999-sfp-22-rtl8261be-boot-1g-reprobe.patch`](../patches/mtk-feed/kernel/999-sfp-22-rtl8261be-boot-1g-reprobe.patch) | net: phy: sfp: re-probe an RTL8261BE module that came up at 1G |
 | [`450-add-bpi-r4.patch`](../patches/uboot/450-add-bpi-r4.patch) | uboot-mediatek: add Bananapi BPI-R4 *(by Daniel Golle)* |
 | [`451-add-bpi-r4-nvme.patch`](../patches/uboot/451-add-bpi-r4-nvme.patch) | uboot-mediatek: BPI-R4: enable NVMe support |
 | [`452-add-bpi-r4-nvme-rfb.patch`](../patches/uboot/452-add-bpi-r4-nvme-rfb.patch) | uboot-mediatek: mt7988: bring up NVMe on the BPI-R4 |
+
+`999-pcs-10` (lynxi PCS: hold the link down on an invalid speed) is no longer carried: the MediaTek feed has
+Bo-Cun's rework of the same fix (`ba3f4f514`), which removes the cause.
 
 ## LuCI
 
