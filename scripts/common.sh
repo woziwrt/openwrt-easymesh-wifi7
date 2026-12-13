@@ -153,6 +153,14 @@ em_patch_mtk_feed() {
 		patch -p1 -d mtk-openwrt-feeds < "$p" || em_die "$(basename "$p") does not apply"
 	done
 
+	# Aeonsemi AS21xxx 10G PHY (Pro 8X Combo LAN): keep the driver of the
+	# release (v1.9.2, MTK -01). MTK 8074fe5b (2026-11-03) updates it to v2.5.3
+	# (-02, as2xxxx.c) and 11b16a35 (2026-12-11) to v2.6.0 (-03, on top of -02);
+	# with v2.5.3 the Combo LAN port got a 1G link but passed no frames from the
+	# link partner (BPI-R4 Lite chassis, 2026-11). The firmware package and
+	# CONFIG_AS21XXX_PHY stay as they are. The BPI-R4 has no such PHY.
+	rm -f mtk-openwrt-feeds/25.12/files/target/linux/mediatek/patches-6.12/999-ephy-as21xxx-0[2-9]-*.patch
+
 	# Kernel patches that must sit in the MTK feed before prepare copies it
 	# into the OpenWrt tree: SFP quirks, RTL8261BE probe, GMAC RX hang, LynxI PCS.
 	cp "$REPO"/patches/mtk-feed/kernel/*.patch "$MTK_KERNEL_PATCHES/"
