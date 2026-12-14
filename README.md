@@ -9,6 +9,10 @@ certification is not a goal of this project.*
 > We publish it early for reviewers and testers. It still has bugs - the ones we know are in
 > [Known limitations](#known-limitations), and fixes come with the next releases. Please read that section before you flash anything.
 >
+> **New (14 Dec 2026):** [lite-preview-2](https://github.com/woziwrt/openwrt-easymesh-wifi7/releases/tag/lite-preview-2) and
+> [v0.2-preview](https://github.com/woziwrt/openwrt-easymesh-wifi7/releases/tag/v0.2-preview) - SD images on newer sources for
+> a BPI-R4 Lite and a BPI-R4 (4 GB), with the **Lite as the main box**. See [BPI-R4 Lite](#bpi-r4-lite-preview).
+>
 > **Everything here takes time - give it that time.** Pairing one box takes about 6-10 minutes including two restarts
 > (up to 15 on the Pro 8X); how long exactly depends on the distance, the radio conditions and
 > the board, a box boots in about 2 minutes (5 on the Pro 8X), a move is measured for about 3 minutes. While
@@ -75,6 +79,7 @@ Everything is on the [Releases](https://github.com/woziwrt/openwrt-easymesh-wifi
 | **to run the mesh** (recommended) | **v0.1-preview** | `…-sdcard.img.gz` for your board, written to an SD card |
 | to upgrade a box that already runs it | **v0.1-preview** | `…-squashfs-sysupgrade.itb` for your board (see *Upgrading*) |
 | a **BPI-R4 Lite** in the mesh (preview) | **lite-preview** | `…-bpi-r4-lite-sdcard.img.gz`, see [BPI-R4 Lite](#bpi-r4-lite-preview) |
+| a **BPI-R4 Lite as the main box** + a BPI-R4 4 GB, newer sources (preview) | **lite-preview-2** + **v0.2-preview** | the SD image of each, see [BPI-R4 Lite](#bpi-r4-lite-preview) |
 | to check a download | the same release | `SHA256SUMS` |
 | eMMC or NVMe instead of the SD card (experimental) | *Experimental: eMMC/NVMe install images* | nothing by hand - the installers fetch it, see [docs/INSTALL-EMMC-NVME.md](docs/INSTALL-EMMC-NVME.md) |
 
@@ -95,7 +100,7 @@ checks what it wrote.
 | BPI-R4, 4 GB | `openwrt-mediatek-filogic-bananapi_bpi-r4-sdcard.img.gz` |
 | BPI-R4, 8 GB | `openwrt-mediatek-filogic-bananapi_bpi-r4-8gb-sdcard.img.gz` |
 | BPI-R4 Pro 8X | `openwrt-mediatek-filogic-bananapi_bpi-r4-pro-8x-sdcard.img.gz` |
-| BPI-R4 Lite (release **lite-preview**) | `openwrt-mediatek-filogic-bananapi_bpi-r4-lite-sdcard.img.gz` |
+| BPI-R4 Lite (release **lite-preview**, or **lite-preview-2** as the main box) | `openwrt-mediatek-filogic-bananapi_bpi-r4-lite-sdcard.img.gz` |
 
 Set the boot switch of every box to SD (**A = 1, B = 1**; on the BPI-R4 Lite all four switches to **0**). Like stock OpenWrt, every box starts at `http://192.168.1.1` with the user
 `root` and **no password** (just click *Log in*). Until a box is set up, its Wi-Fi `OpenWrt-MLD` also uses the published
@@ -247,8 +252,22 @@ What we have run on our lab (9 Dec 2026), with a BPI-R4 Pro 8X as the main box a
 - a BPI-R4 attaches **through** the Lite (Lite as its parent, both links up) - main box → Lite → BPI-R4 → BPI-R4;
 - the Lite has its own mesh identity (AL-MAC) derived from the chip, distinct from its LAN MAC.
 
-Not yet: the Lite as the **main box**, TTLM driven through a Lite link, throughput figures, a night without anyone
-touching it. Use it like the rest of this preview: on a test bench, not for your home network yet.
+**The Lite as the main box (14 Dec 2026)** - with the newer images of
+[lite-preview-2](https://github.com/woziwrt/openwrt-easymesh-wifi7/releases/tag/lite-preview-2) (Lite) and
+[v0.2-preview](https://github.com/woziwrt/openwrt-easymesh-wifi7/releases/tag/v0.2-preview) (BPI-R4 4 GB): OpenWrt 25.12
+`5c385de1`, kernel 6.12.121, MediaTek `932c2249`, Wi-Fi from the `softmac_*` repositories, the same EasyMesh layer.
+Two boxes from blank SD cards:
+- the Lite became the main box with *Network → EasyMesh → Setup → This is my first box* (computer on **LAN4**, WAN cable
+  into the Lite);
+- the BPI-R4 joined with the WPS buttons, nothing typed on it: in the tree after about six minutes, backhaul on
+  **5 and 6 GHz at once** (MLO), a phone on it reaches the internet through the Lite;
+- the controller's periodic jobs (parent planning, TTLM policy) run on the Lite.
+
+These two releases carry **SD images only**. NAND / eMMC, the 8 GB, PoE and Pro 8X variants and a mesh mixing them
+with `v0.1-preview` / `lite-preview` boxes are not run yet - for those, use the older releases.
+
+Not yet: more than two boxes behind a Lite main box, TTLM driven through a Lite link, throughput figures, a night
+without anyone touching it. Use it like the rest of this preview: on a test bench, not for your home network yet.
 
 Boot switch (SW3, read as A B C D): SD card **0000**, NAND **1001**, eMMC **1101**. Service port: **LAN4**.
 
